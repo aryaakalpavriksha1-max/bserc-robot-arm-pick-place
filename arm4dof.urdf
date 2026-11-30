@@ -1,0 +1,143 @@
+<?xml version="1.0"?>
+<!--
+  arm4dof.urdf - 4-DOF articulated pick-and-place manipulator
+  Matches the DH model in robot.py:
+    D1 = 0.30 m (base column), L2 = 0.35 m, L3 = 0.30 m, L4 = 0.12 m (wrist -> TCP)
+  Zero configuration: arm stretched horizontally along +x at height D1.
+  Pitch joints rotate about -y so that a positive angle lifts the arm (same sign as DH).
+  Geometry uses primitive shapes; the same shapes are used as collision meshes.
+-->
+<robot name="arm4dof">
+
+  <material name="grey"><color rgba="0.45 0.47 0.50 1"/></material>
+  <material name="orange"><color rgba="0.95 0.50 0.10 1"/></material>
+  <material name="blue"><color rgba="0.15 0.35 0.75 1"/></material>
+  <material name="dark"><color rgba="0.15 0.15 0.15 1"/></material>
+
+  <link name="world"/>
+
+  <!-- fixed pedestal -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0.03"/>
+      <geometry><cylinder radius="0.10" length="0.06"/></geometry>
+      <material name="dark"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.03"/>
+      <geometry><cylinder radius="0.10" length="0.06"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0.03"/>
+      <mass value="3.0"/>
+      <inertia ixx="0.0084" iyy="0.0084" izz="0.015" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+  <joint name="world_fixed" type="fixed">
+    <parent link="world"/><child link="base_link"/>
+  </joint>
+
+  <!-- link 1: rotating column -->
+  <link name="link1">
+    <visual>
+      <origin xyz="0 0 0.15"/>
+      <geometry><cylinder radius="0.045" length="0.30"/></geometry>
+      <material name="grey"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.15"/>
+      <geometry><cylinder radius="0.045" length="0.30"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0.15"/>
+      <mass value="1.5"/>
+      <inertia ixx="0.012" iyy="0.012" izz="0.0015" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+  <joint name="joint1_base_yaw" type="revolute">
+    <parent link="base_link"/><child link="link1"/>
+    <origin xyz="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.967" upper="2.967" effort="20" velocity="2.0"/>
+  </joint>
+
+  <!-- link 2: upper arm -->
+  <link name="link2">
+    <visual>
+      <origin xyz="0.175 0 0"/>
+      <geometry><box size="0.35 0.05 0.05"/></geometry>
+      <material name="orange"/>
+    </visual>
+    <collision>
+      <origin xyz="0.175 0 0"/>
+      <geometry><box size="0.35 0.05 0.05"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.175 0 0"/>
+      <mass value="1.0"/>
+      <inertia ixx="0.0004" iyy="0.0104" izz="0.0104" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+  <joint name="joint2_shoulder" type="revolute">
+    <parent link="link1"/><child link="link2"/>
+    <origin xyz="0 0 0.30"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-0.175" upper="2.269" effort="20" velocity="2.0"/>
+  </joint>
+
+  <!-- link 3: forearm -->
+  <link name="link3">
+    <visual>
+      <origin xyz="0.15 0 0"/>
+      <geometry><box size="0.30 0.04 0.04"/></geometry>
+      <material name="orange"/>
+    </visual>
+    <collision>
+      <origin xyz="0.15 0 0"/>
+      <geometry><box size="0.30 0.04 0.04"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.15 0 0"/>
+      <mass value="0.7"/>
+      <inertia ixx="0.0002" iyy="0.0053" izz="0.0053" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+  <joint name="joint3_elbow" type="revolute">
+    <parent link="link2"/><child link="link3"/>
+    <origin xyz="0.35 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-2.793" upper="0.0" effort="15" velocity="2.0"/>
+  </joint>
+
+  <!-- link 4: wrist + gripper body -->
+  <link name="link4">
+    <visual>
+      <origin xyz="0.05 0 0"/>
+      <geometry><box size="0.10 0.06 0.03"/></geometry>
+      <material name="blue"/>
+    </visual>
+    <collision>
+      <origin xyz="0.05 0 0"/>
+      <geometry><box size="0.10 0.06 0.03"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.05 0 0"/>
+      <mass value="0.3"/>
+      <inertia ixx="0.0001" iyy="0.0003" izz="0.0003" ixy="0" ixz="0" iyz="0"/>
+    </inertial>
+  </link>
+  <joint name="joint4_wrist_pitch" type="revolute">
+    <parent link="link3"/><child link="link4"/>
+    <origin xyz="0.30 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="-2.618" upper="2.618" effort="5" velocity="3.0"/>
+  </joint>
+
+  <!-- tool centre point (between the gripper fingers) -->
+  <link name="tcp"/>
+  <joint name="tcp_fixed" type="fixed">
+    <parent link="link4"/><child link="tcp"/>
+    <origin xyz="0.12 0 0"/>
+  </joint>
+
+</robot>
