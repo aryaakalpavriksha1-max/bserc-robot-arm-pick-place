@@ -4,10 +4,10 @@
 
 A 4-DOF articulated arm that autonomously picks two boxes from a table and places them on a pallet. The arm is modelled with a Denavit–Hartenberg table and a matching URDF. A closed-form inverse kinematics solver drives it, and the motion is planned with cubic trajectories that keep velocity smooth.
 
-![Simulation frame](media/video_frame.png)
+![Simulation frame](video_frame.png)
 
-▶ **Simulation video (60 s):** [`media/pick_and_place_simulation.mp4`](media/pick_and_place_simulation.mp4)
-📄 **Full report:** [`docs/Robotics_Report.pdf`](docs/Robotics_Report.pdf)
+▶ **Simulation video (60 s):** [`pick_and_place_simulation.mp4`](pick_and_place_simulation.mp4)
+📄 **Full report:** [`Robotics_Report.pdf`](Robotics_Report.pdf)
 
 ## Results
 
@@ -38,7 +38,7 @@ The wrist keeps the gripper vertical, so `q2 + q3 + q4 = −90°` at every insta
    - Straight-line Cartesian moves for approach and lift, with IK solved at every step.
 3. **Task:** home → pick A → pallet → pick B → pallet → home, with gripper open/close steps.
 
-![Joint profiles](media/joint_profiles.png)
+![Joint profiles](joint_profiles.png)
 
 ## Run it
 
@@ -60,7 +60,7 @@ python render_video.py      # renders the 60 s MP4 (needs ffmpeg)
 | `analyse.py` | Verification summary and trajectory plots |
 | `render_video.py` | 3D animation and video export |
 | `trajectory.csv` | Joint trajectory at 200 Hz (can be replayed in ROS 2 or MATLAB) |
-| `docs/Robotics_Report.pdf` | Project report |
+| `Robotics_Report.pdf` | Project report |
 
 ## Author
 Aryaa – B.Tech Aerospace Engineering, IIT Kanpur
